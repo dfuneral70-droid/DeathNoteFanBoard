@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Death Note Board - Emo 4chan Style</title>
+    <style>
+        /* Emo/Death Note Theme: Dark, gothic, with red accents */
+        body {
+            background: linear-gradient(to bottom, #000000, #1a1a1a);
+            color: #ffffff;
+            font-family: 'Courier New', monospace; /* Edgy, typewriter-like font */
+            margin: 0;
+            padding: 20px;
+            text-shadow: 0 0 5px #ff0000; /* Red glow for emo effect */
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid #ff0000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            font-size: 2.5em;
+            color: #ff0000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        header p {
+            font-style: italic;
+            color: #cccccc;
+        }
+        .board {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .thread {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #ff0000;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            padding: 15px;
+            box-shadow: 0 0 10px #ff0000; /* Emo shadow */
+            animation: fadeIn 0.5s ease-in; /* Death Note-like reveal */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .post {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(50, 0, 0, 0.5);
+            border-left: 3px solid #ff0000;
+        }
+        .post img {
+            max-width: 200px;
+            border: 1px solid #ff0000;
+            margin-top: 5px;
+        }
+        .post-author {
+            font-weight: bold;
+            color: #ff0000;
+        }
+        .post-time {
+            font-size: 0.8em;
+            color: #cccccc;
+        }
+        .new-thread, .new-post {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #ff0000;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        input, textarea, button {
+            background: #333;
+            color: #fff;
+            border: 1px solid #ff0000;
+            padding: 5px;
+            margin: 5px 0;
+            width: 100%;
+        }
+        button {
+            cursor: pointer;
+            background: #ff0000;
+            color: #000;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #cc0000;
+        }
+        /* Death Note motifs: Apple icon for posts, shinigami border */
+        .apple-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iOCIgZmlsbD0iI2ZmMDAwMCIvPgo8L3N2Zz4=') no-repeat center;
+            margin-right: 5px;
+        }
+        .delete-btn {
+            background: #ff0000;
+            color: #000;
+            border: 1px solid #ff0000;
+            padding: 2px 5px;
+            font-size: 0.8em;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .delete-btn:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Death Note Board</h1>
+        <p>"The human whose name is written in this note shall die." - Anonymous Shinigami</p>
+    </header>
+    <div class="board">
+        <div class="new-thread">
+            <h2>Create New Thread</h2>
+            <input type="text" id="thread-title" placeholder="Thread Title (e.g., Kira's Justice)">
+            <textarea id="thread-content" placeholder="Initial Post Content"></textarea>
+            <input type="file" id="thread-image" accept="image/*">
+            <button onclick="createThread()">Post Thread</button>
+        </div>
+        <div id="threads"></div>
+    </div>
+
+    <script>
+        // Load threads from local storage
+        let threads = JSON.parse(localStorage.getItem('threads')) || [];
+
+        function renderThreads() {
+            const container = document.getElementById('threads');
+            container.innerHTML = '';
+            threads.forEach((thread, threadIndex) => {
+                const threadDiv = document.createElement('div');
+                threadDiv.className = 'thread';
+                threadDiv.innerHTML = `
+                    <h3>${thread.title} <button class="delete-btn" onclick="deleteThread(${threadIndex})">Delete Thread</button></h3>
+                    <div class="post">
+                        <span class="apple-icon"></span>
+                        <span class="post-author">Anonymous</span>
+                        <span class="post-time">${new Date(thread.created).toLocaleString()}</span><br>
+                        ${thread.content}<br>
+                        ${thread.image ? `<img src="${thread.image}" alt="Post Image">` : ''}
+                    </div>
+                    <div class="new-post">
+                        <textarea placeholder="Reply to this thread"></textarea>
+                        <input type="file" accept="image/*">
+                        <button onclick="addPost(${threadIndex})">Reply</button>
+                    </div>
+                    <div id="posts-${threadIndex}"></div>
+                `;
+                thread.posts.forEach((post, postIndex) => {
+                    const postDiv = document.createElement('div');
+                    postDiv.className = 'post';
+                    postDiv.innerHTML = `
+                        <span class="apple-icon"></span>
+                        <span class="post-author">Anonymous</span>
+                        <span class="post-time">${new Date(post.created).toLocaleString()}</span>
+                        <button class="delete-btn" onclick="deletePost(${threadIndex}, ${postIndex})">Delete</button><br>
+                        ${post.content}<br>
+                        ${post.image ? `<img src="${post.image}" alt="Post Image">` : ''}
+                    `;
+                    threadDiv.querySelector(`#posts-${threadIndex}`).appendChild(postDiv);
+                });
+                container.appendChild(threadDiv);
+            });
+        }
+
+        function createThread() {
+            const title = document.getElementById('thread-title').value;
+            const content = document.getElementById('thread-content').value;
+            const imageInput = document.getElementById('thread-image');
+            let image = null;
+            if (imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    image = e.target.result;
+                    threads.push({ title, content, image, created: Date.now(), posts: [] });
+                    localStorage.setItem('threads', JSON.stringify(threads));
+                    renderThreads();
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                threads.push({ title, content, image, created: Date.now(), posts: [] });
+                localStorage.setItem('threads', JSON.stringify(threads));
+                renderThreads();
+            }
+            document.getElementById('thread-title').value = '';
+            document.getElementById('thread-content').value = '';
+            imageInput.value = '';
+        }
+
+        function addPost(threadIndex) {
+            const textarea = document.querySelectorAll('.new-post textarea')[threadIndex];
+            const imageInput = document.querySelectorAll('.new-post input[type="file"]')[threadIndex];
+            const content = textarea.value;
+            let image = null;
+            if (imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    image = e.target.result;
+                    threads[threadIndex].posts.push({ content, image, created: Date.now() });
+                    localStorage.setItem('threads', JSON.stringify(threads));
+                    renderThreads();
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                threads[threadIndex].posts.push({ content, image, created: Date.now() });
+                localStorage.setItem('threads', JSON.stringify(threads));
+                renderThreads();
+            }
+            textarea.value = '';
+            imageInput.value = '';
+        }
+
+        function deleteThread(threadIndex) {
+            threads.splice(threadIndex, 1);
+            localStorage.setItem('threads', JSON.stringify(threads));
+            renderThreads();
+        }
+
+        function deletePost(threadIndex, postIndex) {
+            threads[threadIndex].posts.splice(postIndex, 1);
+            localStorage.setItem('threads', JSON.stringify(threads));
+            renderThreads();
+        }
+
+        // Initial render
+        renderThreads();
+    </script>
+</body>
+</html>

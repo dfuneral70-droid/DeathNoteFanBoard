@@ -1,0 +1,13 @@
+{
+  "name": "deathboard-site",
+  "version": "1.0.0",
+  "description": "Death Note Board - Shared Forum",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}

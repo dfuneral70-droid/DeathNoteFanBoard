@@ -1,0 +1,5 @@
+- [x] Add CSS styling for delete buttons (small, red, fitting emo theme)
+- [x] Update renderThreads() to include "Delete Thread" button next to thread title and "Delete" button for each reply post
+- [x] Implement deleteThread(threadIndex) JavaScript function to remove entire thread
+- [x] Implement deletePost(threadIndex, postIndex) JavaScript function to remove individual reply
+- [x] Test creating threads/posts and deleting them to verify localStorage updates
